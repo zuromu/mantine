@@ -963,6 +963,49 @@ describe('@mantine/core/Menu', () => {
     });
   });
 
+  describe('keyboard navigation with data-disabled items', () => {
+    function DisabledMenu({ nativeDisabled = false }: { nativeDisabled?: boolean } = {}) {
+      return (
+        <Menu transitionProps={{ duration: 0 }} withinPortal={false} defaultOpened>
+          <Menu.Target>
+            <button type="button">test-target</button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            {nativeDisabled ? (
+              <Menu.Item disabled>Unavailable</Menu.Item>
+            ) : (
+              <Menu.Item data-disabled>Unavailable</Menu.Item>
+            )}
+            <Menu.Item>Second</Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      );
+    }
+
+    it('keeps a data-disabled item reachable with ArrowUp', () => {
+      render(<DisabledMenu />);
+      const first = screen.getByRole('menuitem', { name: 'Unavailable' });
+      const second = screen.getByRole('menuitem', { name: 'Second' });
+
+      second.focus();
+      fireEvent.keyDown(second, { key: 'ArrowUp' });
+
+      expect(first).toHaveFocus();
+    });
+
+    it('still skips a natively disabled item', () => {
+      render(<DisabledMenu nativeDisabled />);
+      const first = screen.getByRole('menuitem', { name: 'Unavailable' });
+      const second = screen.getByRole('menuitem', { name: 'Second' });
+
+      second.focus();
+      fireEvent.keyDown(second, { key: 'ArrowUp' });
+
+      expect(first).not.toHaveFocus();
+      expect(second).toHaveFocus();
+    });
+  });
+
   describe('Menu.Sub controlled opened', () => {
     function SubMenuContainer(subProps: Partial<React.ComponentProps<typeof Menu.Sub>> = {}) {
       return (
