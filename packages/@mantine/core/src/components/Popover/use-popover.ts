@@ -130,8 +130,11 @@ function getPopoverMiddlewares(
   if (options.keepMounted && options.keepMountedMode === 'display-none') {
     middlewares.push({
       name: 'dropdownDisplay',
-      fn: ({ elements }) => ({
-        data: { isDisplayNone: elements.floating.style.display === 'none' },
+      fn: ({ elements, middlewareData }) => ({
+        data: {
+          isDisplayNone:
+            elements.floating.style.display === 'none' && !middlewareData.hide?.referenceHidden,
+        },
       }),
     });
   }

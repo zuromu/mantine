@@ -83,6 +83,28 @@ describe('@mantine/core/Popover', () => {
     targetRect.mockRestore();
   });
 
+  it('positions the mounted dropdown when the target is outside the viewport', async () => {
+    render(<TestContainer keepMounted keepMountedMode="display-none" width="target" />, undefined, {
+      env: 'default',
+    });
+    const target = screen.getByRole('button', { name: 'test-target' });
+    const dropdown = screen.getByRole('dialog', { hidden: true });
+    const targetRect = jest
+      .spyOn(target, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(80, 1209, 160, 30));
+
+    await act(() => Promise.resolve());
+    fireEvent.click(target);
+
+    await waitFor(() => {
+      expect(dropdown).toHaveStyle({ display: 'none' });
+      expect(dropdown.style.visibility).not.toBe('hidden');
+      expect(dropdown.style.top).not.toBe('0px');
+    });
+
+    targetRect.mockRestore();
+  });
+
   it('calls onOpen and onClose functions when dropdown state changes', async () => {
     const onOpen = jest.fn();
     const onClose = jest.fn();
